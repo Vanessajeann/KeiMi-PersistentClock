@@ -1,6 +1,14 @@
 from pathlib import Path
 root=Path('inspect/keimi/smali')
+# This patch is for KeiMi 2.5.0 only. KeiMi 2.7.x has a native
+# StatusClockBattery runtime; do not inject a duplicate TextView hook.
+if (root/'Le15.smali').exists() and (root/'Ld15.smali').exists():
+    raise SystemExit('Detected KeiMi 2.7.x native status-clock runtime. Do not apply this 2.5.0 patch; see reports/KeiMi-2.7.0-PersistentClock-Audit.md.')
+if not all((root/name).exists() for name in ('xg4.smali','ep4.smali','ug4.smali')):
+    raise SystemExit('Required KeiMi 2.5.0 Smali files not found; wrong APK baseline or incomplete decode.')
 p=root/'xg4.smali'
+if 'persistentWriting' in p.read_text():
+    raise SystemExit('Legacy patch already appears to be applied; refusing a duplicate application.')
 s=p.read_text()
 s=s.replace('# instance fields','# instance fields\n.field public persistentWriting:Z',1)
 for name,args,new in [('I','Landroid/widget/TextView;Ltg4;','persistentRender'),('Io','Landroid/widget/TextView;','persistentRestore')]:
