@@ -184,7 +184,6 @@ def main():
         "status_bar_clock_refresh_seconds",
         "status_bar_clock_show_seconds",
         "status_bar_clock_hide_units",
-        "status_bar_clock_metrics_enabled",
         "KeiMi-StatusClockBattery",
         "android.intent.action.BATTERY_CHANGED",
     }
