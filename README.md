@@ -6,6 +6,24 @@
 
 这是针对指定 APK 的 Smali 补丁项目，包含新增 Hook 和修改脚本，不是 KeiMi 的完整 Kotlin/Java 源码。原版 APK 和签名私钥不包含在本仓库中；定制测试 APK 放在 Releases 中。
 
+
+## KeiMi 2.7.0 适配结论（0b24ce7f）
+
+已对原版 `KeiMi-v2.7.0+0b24ce7f-release.apk` 的 DEX 进行静态审计。该版本**已经内置状态栏功耗/温度常驻刷新链路**：电池广播采集、专用 `HandlerThread`、按间隔调度、时钟 `TextView` 重绘，以及视图解绑和线程退出清理均已存在。
+
+因此，2.7.0 不应再次注入旧版 `KeiMiPersistentClock`。旧补丁是针对 2.5.0 的 `xg4/ep4/ug4` 结构；在 2.7.0 叠加第二套 `TextView.setText` Hook 可能造成重复回调或递归写入。本仓库保留 2.5.0 补丁作为历史版本，不将其标记为 2.7.0 适用。
+
+本次新增：
+- [2.7.0 DEX 只读审计脚本](patch/verify_v2_7.py)
+- [2.7.0 适配审计报告](reports/KeiMi-2.7.0-PersistentClock-Audit.md)
+
+对用户提供的 2.7.0 APK，7 项静态检查全部通过。检查未包含重新编译、签名验证或手机实测；详见审计报告。若 2.7.0 的设置界面没有刷新，先检查模块是否启用、SystemUI 作用域及指标总开关，再检查功耗/温度显示和刷新间隔设置，不要直接套用 2.5.0 补丁。
+
+运行审计：
+```sh
+python3 patch/verify_v2_7.py path/to/KeiMi-v2.7.0+0b24ce7f-release.apk
+```
+
 ## 下载测试 APK
 
 [KeiMi 2.5.0 常驻时间与电池信息测试版](https://github.com/Vanessajeann/KeiMi-PersistentClock/releases/tag/v2.5.0-persistent-test.1)
